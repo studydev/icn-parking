@@ -20,7 +20,10 @@ async function build(t, options = {}) {
 test('default build has no deployment-specific settings or placeholder URLs', async t => {
   const out = await build(t);
   assert.equal(fs.existsSync(path.join(out, 'sitemap.xml')), false);
-  assert.equal(fs.readFileSync(path.join(out, 'robots.txt'), 'utf8'), 'User-agent: *\nAllow: /\n');
+  const robots = fs.readFileSync(path.join(out, 'robots.txt'), 'utf8');
+  assert.match(robots, /^User-agent: \*\nAllow: \//);
+  assert.doesNotMatch(robots, /Sitemap:|__SITE_URL__/);
+  assert.match(robots, /^#DaumWebMasterTool:f43a8d242cf1707c8dfa7b94ac2c2cadc49e6ccbd8da12d8374a594ea8240abe:\+ycxTMckyLE\/oPolAslP4Q==$/m);
   const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
   assert.doesNotMatch(html, /naver-site-verification|msvalidate\.01|__SITE_URL__|rel="canonical"/);
   const fees = fs.readFileSync(path.join(out, 'fees.html'), 'utf8');
@@ -59,7 +62,9 @@ test('configured build injects search metadata, crawler files, data settings, an
   assert.match(html, /name="msvalidate\.01" content="example-bing-token"/);
   assert.match(fs.readFileSync(path.join(out, 'fees.html'), 'utf8'), /rel="canonical" href="https:\/\/parking\.example\.org\/fees\.html"/);
   assert.match(fs.readFileSync(path.join(out, 'sitemap.xml'), 'utf8'), /<loc>https:\/\/parking\.example\.org\/fees\.html<\/loc>/);
-  assert.match(fs.readFileSync(path.join(out, 'robots.txt'), 'utf8'), /Sitemap: https:\/\/parking\.example\.org\/sitemap\.xml/);
+  const robots = fs.readFileSync(path.join(out, 'robots.txt'), 'utf8');
+  assert.match(robots, /Sitemap: https:\/\/parking\.example\.org\/sitemap\.xml/);
+  assert.match(robots, /^#DaumWebMasterTool:f43a8d242cf1707c8dfa7b94ac2c2cadc49e6ccbd8da12d8374a594ea8240abe:\+ycxTMckyLE\/oPolAslP4Q==$/m);
   assert.match(fs.readFileSync(path.join(out, 'sitemap.xml'), 'utf8'), /<loc>https:\/\/parking\.example\.org\/<\/loc>/);
   const config = JSON.parse(fs.readFileSync(path.join(out, 'staticwebapp.config.json'), 'utf8'));
   assert.match(config.globalHeaders['content-security-policy'], /connect-src 'self' https:\/\/data\.example\.org;/);
