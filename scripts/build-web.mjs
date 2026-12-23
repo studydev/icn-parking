@@ -84,7 +84,8 @@ export function buildWeb({
       writeFileSync(join(target, file), readFileSync(join(target, file), 'utf8').replaceAll('__SITE_URL__', site));
     }
   } else {
-    writeFileSync(join(target, 'robots.txt'), 'User-agent: *\nAllow: /\n');
+    const robots = readFileSync(join(target, 'robots.txt'), 'utf8');
+    writeFileSync(join(target, 'robots.txt'), robots.replace(/^Sitemap: __SITE_URL__sitemap\.xml\n?/m, ''));
     unlinkSync(join(target, 'sitemap.xml'));
   }
 

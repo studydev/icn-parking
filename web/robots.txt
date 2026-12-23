@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 
 Sitemap: __SITE_URL__sitemap.xml
+
+#DaumWebMasterTool:f43a8d242cf1707c8dfa7b94ac2c2cadc49e6ccbd8da12d8374a594ea8240abe:+ycxTMckyLE/oPolAslP4Q==
